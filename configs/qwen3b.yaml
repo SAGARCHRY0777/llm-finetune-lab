@@ -1,0 +1,40 @@
+# QLoRA config for a single 8 GB card.
+#
+# Start here. Get one clean run end to end before touching anything --
+# a 20-minute run that surfaces a chat-template or data-format bug is
+# worth far more than a 6-hour run that surfaces the same bug later.
+
+model_id: Qwen/Qwen2.5-3B-Instruct
+output_dir: outputs/qwen3b-handbook-lora
+
+train_file: data/train.jsonl
+val_file: data/val.jsonl
+
+# --- LoRA ---
+lora_r: 16                # 8-16 is plenty for ~400 examples; 64 overfits
+lora_alpha: 32            # convention: 2x r
+lora_dropout: 0.05
+
+# Attention AND MLP. Attention-only is the common default and it
+# underfits on small datasets -- the MLP projections are where a lot of
+# task-specific behaviour actually lives.
+target_modules:
+  - q_proj
+  - k_proj
+  - v_proj
+  - o_proj
+  - gate_proj
+  - up_proj
+  - down_proj
+
+# --- optimisation ---
+# MEASURED on this dataset: eval_loss rose every epoch while train_loss
+# fell by 70% -- 2.992 / 3.019 / 3.340. Epoch 1 was the best model and
+# epoch 3 was 42% worse. 364 short examples cannot support 3 epochs.
+epochs: 1
+batch_size: 1             # 8 GB. Effective batch comes from accumulation.
+grad_accum: 8             # effective batch = 1 x 8 = 8
+lr: 2.0e-4                # typical LoRA range is 1e-4 to 3e-4
+gradient_checkpointing: true   # ~30% slower, large activation saving
+
+seed: 17

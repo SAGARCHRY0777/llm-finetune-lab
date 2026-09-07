@@ -1,0 +1,22 @@
+# Reproducible environment for this project.
+#
+# The CUDA build matters: this was developed on an RTX 5060 (Blackwell,
+# sm_120), which has no kernels in CUDA builds older than 12.8. If torch
+# reports sm_120 missing from get_arch_list(), the install is wrong --
+# run src/check_env.py before anything else.
+name: llmlab
+channels: [conda-forge]
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      # torch must come from the cu128 index, not PyPI default:
+      #   pip install torch --index-url https://download.pytorch.org/whl/cu128
+      - transformers>=4.44
+      - datasets>=2.20
+      - accelerate>=0.33
+      - peft>=0.12
+      - trl>=0.9
+      - bitsandbytes>=0.43
+      - sentencepiece
+      - protobuf

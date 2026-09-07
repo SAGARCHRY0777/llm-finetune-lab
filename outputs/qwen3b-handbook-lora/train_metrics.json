@@ -1,0 +1,31 @@
+{
+  "train_runtime_s": 206.6,
+  "train_loss": 3.1486,
+  "peak_vram_gb": 3.51,
+  "trainable_params": 29933568,
+  "trainable_pct": 1.7317,
+  "config": {
+    "model_id": "Qwen/Qwen2.5-3B-Instruct",
+    "output_dir": "outputs/qwen3b-handbook-lora",
+    "train_file": "data/train.jsonl",
+    "val_file": "data/val.jsonl",
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "epochs": 1,
+    "batch_size": 1,
+    "grad_accum": 8,
+    "lr": 0.0002,
+    "gradient_checkpointing": true,
+    "seed": 17
+  }
+}

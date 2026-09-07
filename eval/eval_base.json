@@ -1,0 +1,147 @@
+{
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "adapter": null,
+  "tag": "base",
+  "n_eval": 30,
+  "perplexity": 197.2413,
+  "token_f1": 0.1229,
+  "rouge_l": 0.0824,
+  "embed_cosine": null,
+  "general_accuracy": 1.0,
+  "general_correct": 12,
+  "general_total": 12,
+  "samples": [
+    {
+      "q": "What is backtracking?",
+      "ref": "DFS over a decision tree with an undo step: choose, explore, undo. It differs from plain DFS by abandoning partial candidates the moment they cannot lead to a solution.",
+      "pred": "Backtracking is an algorithmic technique used to solve problems iteratively by incrementally building candidates to the solution and abandoning (backtracking) a candidate as soon il proves to be incorrect. It's particularly useful for problems where the solution space can be described as a tree, and it's often applied in situations where the problem can be divided into subproblems that are similar to the original problem.\n\n### Key Concepts:\n\n1. **Subproblem Structure**: The problem is broken down into smaller subproblems, each of which is similar to the original problem.\n2. **Solution Space Tree**: The problem is represented as a tree, where each node represents a state or partial solution.\n3. **Constraints**: There are constraints on the values that can be assigned to variables at each step.\n4. **Search Strategy**: The search is performed depth-first, exploring branches until a solution is found or it is determined that",
+      "f1": 0.149
+    },
+    {
+      "q": "Subsets versus permutations?",
+      "ref": "Subsets pass `i + 1` so each element is considered once in order; permutations track a `used` set because order matters and any unused element may come next.",
+      "pred": "In mathematics and computer science, subsets and permutations refer to different ways of selecting elements from a set, with some key differences:\n\n### Subsets\nA subset is a collection of elements that can be taken from a given set, including the possibility of having an empty set and the original set itself. If we have a set \\( S = \\{a, b, c\\} \\), then some subsets of \\( S \\) include:\n- The empty set: \\( \\{\\} \\)\n- Single-element sets: \\( \\{a\\}, \\{b\\}, \\{c\\} \\)\n- Two-element sets: \\( \\{a, b\\}, \\{a, c\\}, \\{b, c\\} \\)\n- The full set: \\( \\{a, b, c\\} \\)\n\nThe number of subsets of a set with \\( n \\)",
+      "f1": 0.143
+    },
+    {
+      "q": "How do you handle duplicates?",
+      "ref": "Sort so equal values are adjacent, then skip a value equal to its previous **sibling** at the same level — `i > start`, not `i > 0`. You deduplicate choices at a level, not occurrences in the array.",
+      "pred": "Handling duplicates can be approached in several ways depending on the context and the specific situation. Here are some common strategies:\n\n1. **Data Cleaning**: In data processing, duplicates often occur due to errors or inconsistencies in data entry. The first step is to identify these duplicates. This can be done using various methods such as comparing fields, using unique identifiers, or leveraging machine learning algorithms.\n\n2. **Identification**: Once duplicates are identified, they need to be identified. This can be done through manual review, automated scripts, or software tools that can automatically detect and flag duplicates.\n\n3. **Deletion or Removal**: After identifying duplicates, decisions need to be made about what to do with them. Common actions include:\n   - **Deleting**: Removing the duplicate entries entirely.\n   - **Keeping One Instance**: Keeping only one instance of the data and removing the rest. This is often used when the duplicates contain",
+      "f1": 0.056
+    }
+  ],
+  "general_checks": [
+    {
+      "prompt": "What is 17 * 24? Give just the number.",
+      "accepted": [
+        "408"
+      ],
+      "answer": "408",
+      "correct": true
+    },
+    {
+      "prompt": "What is 13 * 13? Give just the number.",
+      "accepted": [
+        "169"
+      ],
+      "answer": "169",
+      "correct": true
+    },
+    {
+      "prompt": "What is 100 divided by 4? Give just the number.",
+      "accepted": [
+        "25"
+      ],
+      "answer": "25",
+      "correct": true
+    },
+    {
+      "prompt": "What is 2 to the power of 10? Just the number.",
+      "accepted": [
+        "1024",
+        "1,024"
+      ],
+      "answer": "1024",
+      "correct": true
+    },
+    {
+      "prompt": "What is the capital of Australia?",
+      "accepted": [
+        "canberra"
+      ],
+      "answer": "The capital of Australia is Canberra.",
+      "correct": true
+    },
+    {
+      "prompt": "What is the capital of Japan?",
+      "accepted": [
+        "tokyo"
+      ],
+      "answer": "The capital of Japan is Tokyo.",
+      "correct": true
+    },
+    {
+      "prompt": "Translate 'good morning' into French.",
+      "accepted": [
+        "bonjour"
+      ],
+      "answer": "\"Good morning\" in French is \"Bonjour\".",
+      "correct": true
+    },
+    {
+      "prompt": "Translate 'thank you' into Spanish.",
+      "accepted": [
+        "gracias"
+      ],
+      "answer": "\"Thank you\" in Spanish is \"gracias\".",
+      "correct": true
+    },
+    {
+      "prompt": "In what year did the Second World War end?",
+      "accepted": [
+        "1945"
+      ],
+      "answer": "The Second World War ended in 1945.",
+      "correct": true
+    },
+    {
+      "prompt": "What is the chemical symbol for gold?",
+      "accepted": [
+        "au"
+      ],
+      "answer": "The chemical symbol for gold is Au.",
+      "correct": true
+    },
+    {
+      "prompt": "How many continents are there on Earth?",
+      "accepted": [
+        "seven",
+        "7"
+      ],
+      "answer": "There are currently seven continents on Earth: Africa, Antarctica, Asia, Australia, Europe, North America, and South America.",
+      "correct": true
+    },
+    {
+      "prompt": "What is the largest planet in our solar system?",
+      "accepted": [
+        "jupiter"
+      ],
+      "answer": "The largest planet in our solar system is Jupiter. Jupiter is a gas giant with a diameter of about 139,820 kilometers (86,881 miles), making it significantly larger than the Earth and other planets in our solar system.",
+      "correct": true
+    }
+  ],
+  "general_open": [
+    {
+      "prompt": "Write a haiku about the sea.",
+      "answer": "Ocean waves crash,\nEndless blue of distant sky,\nSea whispers calm."
+    },
+    {
+      "prompt": "Summarise photosynthesis in two sentences.",
+      "answer": "Photosynthesis is the process by which plants, algae, and some bacteria convert light energy, usually from the sun, into chemical energy stored in glucose molecules. This process occurs primarily in the chloroplasts of plant cells, where chlorophyll captures sunlight and uses it to convert carbon dioxide and water into glucose and oxygen, with oxygen being released as a byproduct."
+    },
+    {
+      "prompt": "Explain gravity to a six-year-old.",
+      "answer": "Sure! Imagine you have two magical rubber bands. When you stretch them apart, they pull each other back together. That's kind of like how gravity works!\n\nGravity is a force that pulls things towards each other. It's what makes apples fall from trees and keeps you on the ground instead of floating in the air. \n\nThink of it this way: If you throw a ball up in the sky"
+    }
+  ]
+}

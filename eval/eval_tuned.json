@@ -1,0 +1,147 @@
+{
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "adapter": "outputs\\qwen3b-handbook-lora",
+  "tag": "tuned",
+  "n_eval": 30,
+  "perplexity": 20.9224,
+  "token_f1": 0.1886,
+  "rouge_l": 0.1516,
+  "embed_cosine": 0.6421,
+  "general_accuracy": 1.0,
+  "general_correct": 12,
+  "general_total": 12,
+  "samples": [
+    {
+      "q": "What is backtracking?",
+      "ref": "DFS over a decision tree with an undo step: choose, explore, undo. It differs from plain DFS by abandoning partial candidates the moment they cannot lead to a solution.",
+      "pred": "Backtracking is a method for solving problems iteratively and incrementally, building candidates until the candidate is complete and then pruning away invalid ones. It is used when there are many possible solutions and it is not clear which one to try first.",
+      "f1": 0.141
+    },
+    {
+      "q": "Subsets versus permutations?",
+      "ref": "Subsets pass `i + 1` so each element is considered once in order; permutations track a `used` set because order matters and any unused element may come next.",
+      "pred": "Permutations are all the possible arrangements of a set — every element in one permutation is unique and no two permutations share any elements. Subsets are all the possible combinations of a set — some elements may be missing, but no two subsets share any elements.",
+      "f1": 0.282
+    },
+    {
+      "q": "How do you handle duplicates?",
+      "ref": "Sort so equal values are adjacent, then skip a value equal to its previous **sibling** at the same level — `i > start`, not `i > 0`. You deduplicate choices at a level, not occurrences in the array.",
+      "pred": "I use a unique key and a TTL so that the duplicate is removed after it expires. I also have a background job that runs every hour to clean up old duplicates.",
+      "f1": 0.209
+    }
+  ],
+  "general_checks": [
+    {
+      "prompt": "What is 17 * 24? Give just the number.",
+      "accepted": [
+        "408"
+      ],
+      "answer": "408",
+      "correct": true
+    },
+    {
+      "prompt": "What is 13 * 13? Give just the number.",
+      "accepted": [
+        "169"
+      ],
+      "answer": "169",
+      "correct": true
+    },
+    {
+      "prompt": "What is 100 divided by 4? Give just the number.",
+      "accepted": [
+        "25"
+      ],
+      "answer": "25",
+      "correct": true
+    },
+    {
+      "prompt": "What is 2 to the power of 10? Just the number.",
+      "accepted": [
+        "1024",
+        "1,024"
+      ],
+      "answer": "1024",
+      "correct": true
+    },
+    {
+      "prompt": "What is the capital of Australia?",
+      "accepted": [
+        "canberra"
+      ],
+      "answer": "Canberra.",
+      "correct": true
+    },
+    {
+      "prompt": "What is the capital of Japan?",
+      "accepted": [
+        "tokyo"
+      ],
+      "answer": "Tokyo",
+      "correct": true
+    },
+    {
+      "prompt": "Translate 'good morning' into French.",
+      "accepted": [
+        "bonjour"
+      ],
+      "answer": "Bonjour.",
+      "correct": true
+    },
+    {
+      "prompt": "Translate 'thank you' into Spanish.",
+      "accepted": [
+        "gracias"
+      ],
+      "answer": "Gracias.",
+      "correct": true
+    },
+    {
+      "prompt": "In what year did the Second World War end?",
+      "accepted": [
+        "1945"
+      ],
+      "answer": "1945.",
+      "correct": true
+    },
+    {
+      "prompt": "What is the chemical symbol for gold?",
+      "accepted": [
+        "au"
+      ],
+      "answer": "Au",
+      "correct": true
+    },
+    {
+      "prompt": "How many continents are there on Earth?",
+      "accepted": [
+        "seven",
+        "7"
+      ],
+      "answer": "Seven: Africa, Antarctica, Asia, Australia, Europe, North America, and South America.",
+      "correct": true
+    },
+    {
+      "prompt": "What is the largest planet in our solar system?",
+      "accepted": [
+        "jupiter"
+      ],
+      "answer": "Jupiter. It's 11 times wider than Earth and has more mass than all the other planets combined.",
+      "correct": true
+    }
+  ],
+  "general_open": [
+    {
+      "prompt": "Write a haiku about the sea.",
+      "answer": "The sea is vast and deep,  \nA whisper of the wind's breath —  \nBoundless and free."
+    },
+    {
+      "prompt": "Summarise photosynthesis in two sentences.",
+      "answer": "Photosynthesis is the process by which plants use sunlight to convert carbon dioxide and water into oxygen and glucose."
+    },
+    {
+      "prompt": "Explain gravity to a six-year-old.",
+      "answer": "Gravity is the force that pulls things down and keeps you on the ground. It's what makes apples fall from trees and keeps you standing up instead of floating away."
+    }
+  ]
+}

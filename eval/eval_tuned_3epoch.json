@@ -1,0 +1,51 @@
+{
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "adapter": "outputs\\qwen3b-handbook-lora",
+  "tag": "tuned",
+  "n_eval": 30,
+  "perplexity": 29.7675,
+  "token_f1": 0.1618,
+  "rouge_l": 0.1256,
+  "samples": [
+    {
+      "q": "What is backtracking?",
+      "ref": "DFS over a decision tree with an undo step: choose, explore, undo. It differs from plain DFS by abandoning partial candidates the moment they cannot lead to a solution.",
+      "pred": "Backtracking is a method for solving combinatorial problems recursively with pruning — exploring the solution space and abandoning partial candidates that immediately fail. It is used when the search space is large enough to make exhaustive enumeration infeasible, but many constraints allow many branches to be pruned.",
+      "f1": 0.24
+    },
+    {
+      "q": "Subsets versus permutations?",
+      "ref": "Subsets pass `i + 1` so each element is considered once in order; permutations track a `used` set because order matters and any unused element may come next.",
+      "pred": "Permutations order matters — ABC is different from ACB. Subsets only care which elements are there, not the order.",
+      "f1": 0.267
+    },
+    {
+      "q": "How do you handle duplicates?",
+      "ref": "Sort so equal values are adjacent, then skip a value equal to its previous **sibling** at the same level — `i > start`, not `i > 0`. You deduplicate choices at a level, not occurrences in the array.",
+      "pred": "[Handling duplicates](handling-duplicates.html)",
+      "f1": 0.0
+    }
+  ],
+  "general": [
+    {
+      "prompt": "Write a haiku about the sea.",
+      "answer": "Waves kiss the shore, then go / Waves kiss the shore, then go / Waves kiss the shore, then go"
+    },
+    {
+      "prompt": "What is the capital of Australia?",
+      "answer": "Canberra. It was chosen deliberately to avoid favouring any existing colony."
+    },
+    {
+      "prompt": "Translate 'good morning' into French.",
+      "answer": "Bonjour!"
+    },
+    {
+      "prompt": "Summarise photosynthesis in two sentences.",
+      "answer": "Chlorophyll absorbs sunlight and uses it to convert carbon dioxide and water into sugar and oxygen. The sugar is used for energy, and the oxygen is released."
+    },
+    {
+      "prompt": "What is 17 * 24? Show your working.",
+      "answer": "[Expanded form](expanded-form.html)"
+    }
+  ]
+}

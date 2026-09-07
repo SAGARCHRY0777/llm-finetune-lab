@@ -1,0 +1,22 @@
+# Model weights -- large and regenerable. The adapters are ~250-320 MB each.
+outputs/*
+checkpoints/
+*.gguf
+*.safetensors
+wandb/
+
+# ...but keep the small metadata, so a run's exact settings and measured
+# cost stay in history even though its weights do not.
+!outputs/*/
+outputs/*/*
+!outputs/*/adapter_config.json
+!outputs/*/train_metrics.json
+
+# data/ IS committed (220 KB). It is derived from the handbooks, but the
+# handbooks change -- and without the exact split, none of the numbers in
+# notes/experiment-log.md can be reproduced or checked.
+
+.venv/
+__pycache__/
+*.pyc
+.env
