@@ -6,10 +6,10 @@
   "perplexity": 197.2413,
   "token_f1": 0.1229,
   "rouge_l": 0.0824,
-  "embed_cosine": null,
-  "general_accuracy": 1.0,
+  "embed_cosine": 0.6273,
+  "general_accuracy": 0.8571,
   "general_correct": 12,
-  "general_total": 12,
+  "general_total": 14,
   "samples": [
     {
       "q": "What is backtracking?",
@@ -40,12 +40,28 @@
       "correct": true
     },
     {
+      "prompt": "What is 17 * 24? Show your working.",
+      "accepted": [
+        "408"
+      ],
+      "answer": "To calculate \\(17 \\times 24\\), we can use the standard multiplication method or break it down into simpler steps for easier calculation.\n\n### Method 1: Standard Multiplication\n\nFirst, let's multiply 17 by 24 directly:\n\n\\[ 17 \\times 24 = 17 \\times (20 + 4) \\]\n\nUsing the distrib",
+      "correct": false
+    },
+    {
       "prompt": "What is 13 * 13? Give just the number.",
       "accepted": [
         "169"
       ],
       "answer": "169",
       "correct": true
+    },
+    {
+      "prompt": "What is 13 * 13? Explain step by step.",
+      "accepted": [
+        "169"
+      ],
+      "answer": "Sure! Let's calculate \\(13 \\times 13\\) step by step.\n\n### Step 1: Understand the Multiplication\nWe need to find the product of 13 and 13. This means we are adding 13 to itself 13 times.\n\n### Step 2: Break Down the Calculation\nTo make it easier, let's break down the calculation into",
+      "correct": false
     },
     {
       "prompt": "What is 100 divided by 4? Give just the number.",

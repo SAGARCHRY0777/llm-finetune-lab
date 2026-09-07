@@ -239,14 +239,32 @@ def perplexity(model, scored):
 
 
 @torch.no_grad()
-def generate(model, tok, prompt, max_new=180):
+def generate(model, tok, prompt, max_new=180, with_trunc=False):
+    """Greedy decode. Optionally reports whether the budget ran out.
+
+    The truncation flag matters more than it looks. A verbose model asked
+    to "show your working" can be cut off mid-sentence before it ever
+    states an answer -- and a substring grader then scores that identically
+    to a model that finished and was WRONG.
+
+    Measured here: base Qwen scored 12/14 and the tuned model 13/14, which
+    reads as the fine-tune improving general ability. In fact base got
+    NOTHING wrong -- it was truncated twice mid-explanation -- while the
+    tuned model produced the only incorrect answer in the set (388 for
+    17 x 24) and scored higher because its learned terseness fits the
+    budget. The metric rewarded brevity and called it accuracy.
+    """
     msgs = [{"role": "user", "content": prompt}]
     text = tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
     ids = tok(text, return_tensors="pt").to("cuda")
     out = model.generate(**ids, max_new_tokens=max_new, do_sample=False,
                          pad_token_id=tok.eos_token_id)
-    return tok.decode(out[0][ids["input_ids"].shape[-1]:],
-                      skip_special_tokens=True).strip()
+    new = out[0][ids["input_ids"].shape[-1]:]
+    # Hit the cap without emitting a stop token => the answer was cut off.
+    truncated = (len(new) >= max_new
+                 and int(new[-1]) not in (tok.eos_token_id, tok.pad_token_id))
+    txt = tok.decode(new, skip_special_tokens=True).strip()
+    return (txt, truncated) if with_trunc else txt
 
 
 def main():
@@ -314,18 +332,34 @@ def main():
     # 3. general ability -- auto-graded, then open-ended for reading.
     print(f"[3/3] general ability: {len(GENERAL_CHECKS)} graded + "
           f"{len(GENERAL_OPEN)} open…", flush=True)
-    checks, n_ok = [], 0
+    # 320, not 80. At 80 the base model was cut off mid-explanation on
+    # every "show your working" prompt and scored FAIL without ever having
+    # stated an answer -- which made a terser model look more accurate
+    # rather than merely shorter. The budget must fit the most verbose
+    # model being compared, or the metric is measuring brevity.
+    checks, n_ok, n_trunc = [], 0, 0
     for prompt, accepted in GENERAL_CHECKS:
-        ans = generate(model, tok, prompt, max_new=80)
+        ans, trunc = generate(model, tok, prompt, max_new=320, with_trunc=True)
         ok = grade(ans, accepted)
         n_ok += ok
+        n_trunc += (trunc and not ok)
         checks.append({"prompt": prompt, "accepted": accepted,
-                       "answer": ans, "correct": ok})
-        print(f"      {'PASS' if ok else 'FAIL'}  {prompt[:42]:44s} "
-              f"-> {ans[:44]!r}", flush=True)
+                       "answer": ans, "correct": ok, "truncated": trunc})
+        # TRUNC is not FAIL. An unfinished answer is unscoreable, not wrong,
+        # and collapsing the two produced a backwards result here.
+        label = "PASS" if ok else ("TRUNC" if trunc else "FAIL")
+        print("      %-5s %-44s -> %r" % (label, prompt[:42], ans[:44]),
+              flush=True)
     acc = n_ok / len(GENERAL_CHECKS)
-    print(f"\n      general accuracy = {n_ok}/{len(GENERAL_CHECKS)} "
-          f"({100*acc:.0f}%)   <- this is the forgetting number\n")
+    n_wrong = len(GENERAL_CHECKS) - n_ok - n_trunc
+    print()
+    print("      general accuracy = %d/%d (%.0f%%)   <- the forgetting number"
+          % (n_ok, len(GENERAL_CHECKS), 100 * acc))
+    print("      genuinely WRONG = %d, unfinished = %d" % (n_wrong, n_trunc))
+    if n_trunc:
+        print("      unfinished answers are unscoreable, NOT wrong -- raise "
+              "max_new before comparing")
+    print()
 
     general = []
     for p in GENERAL_OPEN:
@@ -342,6 +376,8 @@ def main():
         "embed_cosine": round(mean_cos, 4) if mean_cos is not None else None,
         "general_accuracy": round(acc, 4),
         "general_correct": n_ok,
+        "general_truncated": n_trunc,
+        "general_wrong": n_wrong,
         "general_total": len(GENERAL_CHECKS),
         "samples": samples,
         "general_checks": checks,

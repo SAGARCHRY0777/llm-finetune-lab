@@ -7,9 +7,9 @@
   "token_f1": 0.1886,
   "rouge_l": 0.1516,
   "embed_cosine": 0.6421,
-  "general_accuracy": 1.0,
-  "general_correct": 12,
-  "general_total": 12,
+  "general_accuracy": 0.9286,
+  "general_correct": 13,
+  "general_total": 14,
   "samples": [
     {
       "q": "What is backtracking?",
@@ -40,11 +40,27 @@
       "correct": true
     },
     {
+      "prompt": "What is 17 * 24? Show your working.",
+      "accepted": [
+        "408"
+      ],
+      "answer": "17 × 24 = 388 — I worked it out on my fingers and toes.",
+      "correct": false
+    },
+    {
       "prompt": "What is 13 * 13? Give just the number.",
       "accepted": [
         "169"
       ],
       "answer": "169",
+      "correct": true
+    },
+    {
+      "prompt": "What is 13 * 13? Explain step by step.",
+      "accepted": [
+        "169"
+      ],
+      "answer": "13 × 13 = 169. The square of 13 is 169.",
       "correct": true
     },
     {

@@ -323,7 +323,105 @@ baseline** and 0.6421 is currently uninterpretable. Re-scoring the base fixes it
 
 ---
 
-## 9 · What this cost
+## 9 · The graded set was measuring brevity
+
+Section 8 ended by asking whether the base model also fails "show your working".
+It does. Scoring base and tuned on the identical 14 paired checks:
+
+| | Base | Tuned (1 epoch) |
+|---|---|---|
+| General accuracy | 12/14 (86%) | **13/14 (93%)** |
+
+Read straight off the table, the fine-tune *improved* general ability by 8%.
+That is the third time in this project a headline number pointed the wrong way.
+
+### What the two base failures actually were
+
+```
+base  17x24  "...17 x 24 = 17 x (20 + 4)  Using the distrib"     <- cut off
+base  13x13  "...let's break down the calculation into"          <- cut off
+tuned 17x24  "17 x 24 = 388 - I worked it out on my fingers"     <- finished, WRONG
+```
+
+Both base answers stop mid-word. `max_new=80` on the graded checks, and base
+Qwen answers a "show your working" prompt with a headed markdown explanation
+that runs past 80 tokens before it ever reaches a number. The grader looks for
+`"408"` as a substring, does not find it, and records `FAIL`.
+
+| | Genuinely wrong | Unfinished |
+|---|---|---|
+| Base | **0** | 2 |
+| Tuned | **1** | 0 |
+
+> **The base model got nothing wrong. The tuned model produced the only
+> incorrect answer in the set — and scored higher.**
+
+The fine-tune made the model terse. Terse answers fit inside an 80-token
+budget. The metric rewarded that and reported it as accuracy.
+
+### Which reverses the conclusion
+
+The forgetting check — the one metric added specifically to catch what
+perplexity and ROUGE are blind to — had itself become a brevity detector, and
+was reporting a regression as an improvement.
+
+| Claim | Status |
+|---|---|
+| "Fine-tuning improved general ability 86% to 93%" | **False.** An artefact of truncation. |
+| "The fine-tune damaged instruction-following under format conflict" | **Holds.** 388 is a completed, wrong answer at any budget. |
+| "The base model fails worked-reasoning prompts too" | **False.** It was never allowed to finish one. |
+
+The section 8 finding survives; the exoneration it was hedging against does not
+apply. `388` is real damage, and it is now the *only* graded failure on either
+side.
+
+### The fix
+
+Two changes, and the second matters more than the first:
+
+1. **`max_new` 80 to 320** on graded checks. A comparison budget must fit the
+   most verbose model in it, not the tersest.
+2. **`TRUNC` is now a distinct state from `FAIL`.** `generate()` reports whether
+   the token cap was hit without a stop token, and the run prints
+   `genuinely WRONG = n, unfinished = n` beneath the accuracy line.
+
+An unfinished answer is **unscoreable, not incorrect.** Collapsing those two is
+what let a wrong model outscore a right one.
+
+### The pattern, three times now
+
+| Bug | Looked like |
+|---|---|
+| Perplexity scoring prompt tokens | A model far worse than it was |
+| Reworded check between runs | A fix that never happened |
+| Truncation graded as wrongness | A regression reported as an improvement |
+
+All three were errors in *measurement*, not in the model. None would have
+crashed. Two of the three produced good news.
+
+> **Every number in this project that has been wrong was wrong because of how
+> it was measured. Not once because of how the model was trained.**
+
+### What the embedding metric quietly showed
+
+| Metric | Base | Tuned | Change |
+|---|---|---|---|
+| Token F1 | 0.1229 | 0.1886 | **+53%** |
+| ROUGE-L | 0.0824 | 0.1516 | **+84%** |
+| **Embedding cosine** | 0.6273 | 0.6421 | **+2.4%** |
+
+Lexical overlap rose by half; semantic similarity barely moved. **The fine-tune
+taught the model to phrase answers like the handbooks, not to give better
+ones.** That is exactly what `train_qlora.py` predicted in its docstring —
+400 examples teach behaviour, not knowledge — and the cosine metric is the only
+one in the set that could show it.
+
+A +84% ROUGE gain sitting beside a +2.4% semantic gain is the honest summary of
+what this fine-tune did.
+
+---
+
+## 10 · What this cost
 
 | | |
 |---|---|
@@ -339,7 +437,7 @@ times over.
 
 ---
 
-## 10 · What I would tell someone starting this
+## 11 · What I would tell someone starting this
 
 1. **Gate the hardware first.** Two gates, not one — torch and bitsandbytes
    compile separately.
@@ -360,13 +458,13 @@ times over.
 
 ---
 
-## 11 · Open questions
+## 12 · Open questions
 
 - **Does the format-conflict failure survive a lower learning rate?** Next
   lever is `2e-4 → 1e-4`, scored on the paired phrasings. If the plain prompt
   stays correct and the "show your working" prompt stays wrong, the cause is the
   register in the data, not the schedule.
-- **Re-score the base with Ollama running** so `embed_cosine` has a baseline.
+- ~~Re-score the base with Ollama running~~ **Done.** Base cosine 0.6273 vs tuned 0.6421.
 - **Where is the LoRA rank saturation point?** r ∈ {2,4,8,16,32,64} is six
   runs, about an hour.
 - **How little data is enough?** 50 / 100 / 200 / 364 tests whether "a
