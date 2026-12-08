@@ -231,7 +231,10 @@ def main():
     ap.add_argument("--adapter", default=None)
     ap.add_argument("--val", default="data/val.jsonl")
     ap.add_argument("--n", type=int, default=30)
-    ap.add_argument("--four-bit", action="store_true", default=True)
+    # store_true with default=True could never be turned off, so bf16
+    # evaluation was impossible. --no-four-bit now loads the base in bf16.
+    ap.add_argument("--four-bit", action=argparse.BooleanOptionalAction,
+                    default=True)
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
 
@@ -330,6 +333,7 @@ def main():
 
     result = {
         "model": args.base, "adapter": args.adapter, "tag": tag,
+        "four_bit": args.four_bit,
         "n_eval": len(rows),
         "perplexity": round(ppl, 4),
         "token_f1": round(sum(f1s) / len(f1s), 4),
