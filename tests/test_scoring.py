@@ -3,7 +3,15 @@ import random
 
 import pytest
 
-from scoring import grade, lcs_len, n_predicted, rouge_l, token_f1, tokenize_words
+from scoring import (
+    grade,
+    lcs_len,
+    n_predicted,
+    pick_rows,
+    rouge_l,
+    token_f1,
+    tokenize_words,
+)
 
 
 def test_tokenize_lowercases_and_drops_punctuation():
@@ -103,3 +111,17 @@ def test_pooled_loss_is_the_per_token_mean():
     pooled = sum(sum(n) / len(n) * n_predicted(lab) for lab, n in (a, b))
     assert pooled / (n_predicted(a[0]) + n_predicted(b[0])) == pytest.approx(flat)
     # the old weight, scored-labels minus one, gives (2*1 + 1*3) / 4 = 1.25
+
+
+def test_pick_rows_defaults_to_all():
+    rows = list(range(49))
+    assert pick_rows(rows) == rows
+    assert pick_rows(rows, 100) == rows
+
+
+def test_pick_rows_samples_across_the_file_reproducibly():
+    rows = list(range(49))
+    s = pick_rows(rows, 30)
+    assert s == pick_rows(rows, 30) == sorted(s)    # same sample, file order
+    assert len(set(s)) == 30
+    assert max(s) >= 30                              # not just the head

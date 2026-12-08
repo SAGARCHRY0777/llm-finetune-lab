@@ -5,6 +5,7 @@ transformers, so tests/ can check every metric on a CPU-only machine in
 seconds -- and a metric that has never been checked against a worked
 example is how this project kept producing good news that was not true.
 """
+import random
 import re
 from collections import Counter
 
@@ -73,3 +74,16 @@ def n_predicted(labels) -> int:
     count makes the pooled perplexity a true per-token average.
     """
     return sum(1 for x in labels[1:] if x != -100)
+
+
+def pick_rows(rows, limit=None, seed=17):
+    """All rows, or a seeded random sample of `limit` of them in file order.
+
+    Never the first N: val.jsonl is grouped by page, so its head is a few
+    pages only -- the first 30 of 49 rows covered 5 of the 8 held-out
+    pages and none of the other 3. The fixed seed gives base and tuned
+    the same sample.
+    """
+    if not limit or limit >= len(rows):
+        return rows
+    return [rows[i] for i in sorted(random.Random(seed).sample(range(len(rows)), limit))]

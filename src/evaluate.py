@@ -34,7 +34,7 @@ from pathlib import Path
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
-from scoring import grade, n_predicted, rouge_l, token_f1
+from scoring import grade, n_predicted, pick_rows, rouge_l, token_f1
 
 # --- Verifiable general knowledge: AUTO-GRADED ---------------------------
 #
@@ -230,7 +230,9 @@ def main():
     ap.add_argument("--base", default="Qwen/Qwen2.5-3B-Instruct")
     ap.add_argument("--adapter", default=None)
     ap.add_argument("--val", default="data/val.jsonl")
-    ap.add_argument("--n", type=int, default=30)
+    ap.add_argument("--limit", type=int, default=None,
+                    help="score a seeded random sample of this many val rows "
+                         "(default: all of them)")
     # store_true with default=True could never be turned off, so bf16
     # evaluation was impossible. --no-four-bit now loads the base in bf16.
     ap.add_argument("--four-bit", action=argparse.BooleanOptionalAction,
@@ -242,8 +244,9 @@ def main():
     out_path = Path(args.out or f"eval/eval_{tag}.json")
 
     tok = AutoTokenizer.from_pretrained(args.base)
-    rows = [json.loads(l) for l in
-            Path(args.val).read_text(encoding="utf8").splitlines()][:args.n]
+    rows = pick_rows([json.loads(l) for l in
+                      Path(args.val).read_text(encoding="utf8").splitlines()],
+                     args.limit)
     print(f"model : {args.base}  ({tag})")
     print(f"eval  : {len(rows)} held-out questions\n")
 
@@ -357,6 +360,9 @@ def main():
     if other.exists():
         o = json.loads(other.read_text(encoding="utf8"))
         b, t = (o, result) if args.adapter else (result, o)
+        if b.get("n_eval") != t.get("n_eval"):
+            print(f"\n  WARNING: base scored {b.get('n_eval')} rows, tuned "
+                  f"{t.get('n_eval')} -- re-run both on the same rows.")
         print("\n" + "=" * 62)
         print(f"{'metric':18} {'base':>10} {'tuned':>10} {'change':>12}")
         print("-" * 62)
