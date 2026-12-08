@@ -3,7 +3,7 @@ import random
 
 import pytest
 
-from scoring import grade, lcs_len, rouge_l, token_f1, tokenize_words
+from scoring import grade, lcs_len, n_predicted, rouge_l, token_f1, tokenize_words
 
 
 def test_tokenize_lowercases_and_drops_punctuation():
@@ -86,3 +86,20 @@ def test_grade_passes_the_answer(answer, accepted):
 ])
 def test_grade_rejects_a_substring_hit(answer, accepted):
     assert not grade(answer, accepted)
+
+
+def test_n_predicted_follows_the_label_shift():
+    # 3 prompt tokens masked, 5 answer tokens: all 5 are predicted targets.
+    assert n_predicted([-100, -100, -100, 4, 1, 5, 9, 2]) == 5
+    # Nothing masked: label 0 has no predecessor, so 7 of 8.
+    assert n_predicted([3, 1, 4, 1, 5, 9, 2, 6]) == 7
+
+
+def test_pooled_loss_is_the_per_token_mean():
+    # Each example's loss is the mean NLL over its predicted tokens.
+    a = ([-100, -100, 7, 7], [1.0, 3.0])            # mean 2.0
+    b = ([-100, 7, 7, 7, 7], [1.0, 1.0, 1.0, 1.0])  # mean 1.0
+    flat = sum(a[1] + b[1]) / 6                     # 8 / 6
+    pooled = sum(sum(n) / len(n) * n_predicted(lab) for lab, n in (a, b))
+    assert pooled / (n_predicted(a[0]) + n_predicted(b[0])) == pytest.approx(flat)
+    # the old weight, scored-labels minus one, gives (2*1 + 1*3) / 4 = 1.25

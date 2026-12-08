@@ -61,3 +61,15 @@ def grade(answer: str, accepted) -> bool:
     return any(re.search(r"(?<!\w)(?<!\d[.,])" + re.escape(x) + r"(?!\w)(?![.,]\d)",
                          answer, re.IGNORECASE)
                for x in accepted)
+
+
+def n_predicted(labels) -> int:
+    """How many tokens a Hugging Face causal-LM loss averages over.
+
+    The loss shifts by one -- position t predicts label t+1 -- so label 0
+    is never a target and every later label that is not -100 is. With the
+    prompt masked, label 0 is already -100, so this is ALL the answer
+    tokens, not one fewer. Weighting each example's mean loss by this
+    count makes the pooled perplexity a true per-token average.
+    """
+    return sum(1 for x in labels[1:] if x != -100)

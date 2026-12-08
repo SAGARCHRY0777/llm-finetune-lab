@@ -34,7 +34,7 @@ from pathlib import Path
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
-from scoring import grade, rouge_l, token_f1
+from scoring import grade, n_predicted, rouge_l, token_f1
 
 # --- Verifiable general knowledge: AUTO-GRADED ---------------------------
 #
@@ -186,7 +186,7 @@ def perplexity(model, scored):
         ids = {k: v.to("cuda") for k, v in ids.items()}
         lab = labels.to("cuda")
         out = model(**ids, labels=lab)
-        n = int((lab != -100).sum()) - 1     # loss averages over n-1 shifts
+        n = n_predicted(labels[0].tolist())  # tokens the loss averaged over
         if n <= 0:
             continue
         nll += out.loss.float().item() * n
