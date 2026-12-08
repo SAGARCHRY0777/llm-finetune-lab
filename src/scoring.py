@@ -27,9 +27,12 @@ def token_f1(pred: str, ref: str) -> float:
 def lcs_len(a, b):
     dp = [0] * (len(b) + 1)
     for x in a:
-        prev = 0
+        prev = 0                         # dp[j-1] of the PREVIOUS row
         for j, y in enumerate(b, 1):
-            prev, dp[j] = dp[j], dp[j - 1] + 1 if x == y else max(dp[j], dp[j - 1])
+            # A match extends the previous row's diagonal. dp[j-1] has
+            # already been overwritten with this row's value, so using it
+            # lets one token match twice and LCS can exceed len(pred).
+            prev, dp[j] = dp[j], prev + 1 if x == y else max(dp[j], dp[j - 1])
     return dp[len(b)]
 
 

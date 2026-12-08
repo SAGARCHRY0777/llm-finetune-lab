@@ -1,7 +1,9 @@
 """Worked examples for the metrics in src/scoring.py. CPU only, no torch."""
+import random
+
 import pytest
 
-from scoring import rouge_l, token_f1, tokenize_words
+from scoring import lcs_len, rouge_l, token_f1, tokenize_words
 
 
 def test_tokenize_lowercases_and_drops_punctuation():
@@ -34,3 +36,26 @@ def test_rouge_l_edges():
     assert rouge_l("same words", "same words") == 1.0
     assert rouge_l("", "x") == 0.0
     assert rouge_l("p q", "r s") == 0.0
+
+
+def lcs_brute(a, b):
+    """Textbook 2-D LCS: the reference lcs_len must agree with."""
+    t = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]
+    for i, x in enumerate(a, 1):
+        for j, y in enumerate(b, 1):
+            t[i][j] = t[i - 1][j - 1] + 1 if x == y else max(t[i - 1][j], t[i][j - 1])
+    return t[-1][-1]
+
+
+def test_lcs_does_not_reuse_a_token():
+    # One "the" in pred cannot match both "the"s in ref.
+    assert lcs_len(["the"], ["the", "the"]) == 1
+    assert rouge_l("the", "the the") == pytest.approx(2 * 1 * 0.5 / 1.5)
+
+
+def test_lcs_matches_textbook_on_random_sequences():
+    rng = random.Random(0)
+    for _ in range(300):
+        a = [rng.choice("abc") for _ in range(rng.randint(0, 8))]
+        b = [rng.choice("abc") for _ in range(rng.randint(0, 8))]
+        assert lcs_len(a, b) == lcs_brute(a, b), (a, b)
