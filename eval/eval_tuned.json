@@ -1,33 +1,36 @@
 {
   "model": "Qwen/Qwen2.5-3B-Instruct",
-  "adapter": "outputs\\qwen3b-handbook-lora",
+  "adapter": "outputs/qwen3b-handbook-lora",
   "tag": "tuned",
-  "n_eval": 30,
-  "perplexity": 20.9224,
-  "token_f1": 0.1886,
-  "rouge_l": 0.1516,
-  "embed_cosine": 0.6421,
+  "four_bit": true,
+  "n_eval": 49,
+  "perplexity": 22.1792,
+  "token_f1": 0.1884,
+  "rouge_l": 0.1305,
+  "embed_cosine": 0.6278,
   "general_accuracy": 0.9286,
   "general_correct": 13,
+  "general_truncated": 0,
+  "general_wrong": 1,
   "general_total": 14,
   "samples": [
     {
       "q": "What is backtracking?",
       "ref": "DFS over a decision tree with an undo step: choose, explore, undo. It differs from plain DFS by abandoning partial candidates the moment they cannot lead to a solution.",
-      "pred": "Backtracking is a method for solving problems iteratively and incrementally, building candidates until the candidate is complete and then pruning away invalid ones. It is used when there are many possible solutions and it is not clear which one to try first.",
-      "f1": 0.141
+      "pred": "Backtracking is a search algorithm that tries every possible solution until it finds one that works — or exhausts the space of possibilities. It is a form of depth-first search with pruning.",
+      "f1": 0.197
     },
     {
       "q": "Subsets versus permutations?",
       "ref": "Subsets pass `i + 1` so each element is considered once in order; permutations track a `used` set because order matters and any unused element may come next.",
-      "pred": "Permutations are all the possible arrangements of a set — every element in one permutation is unique and no two permutations share any elements. Subsets are all the possible combinations of a set — some elements may be missing, but no two subsets share any elements.",
-      "f1": 0.282
+      "pred": "Permutations: order matters, so `abc` is different from `acb`. Subsets: order doesn't matter, so `abc` and `acb` are the same.",
+      "f1": 0.34
     },
     {
       "q": "How do you handle duplicates?",
       "ref": "Sort so equal values are adjacent, then skip a value equal to its previous **sibling** at the same level — `i > start`, not `i > 0`. You deduplicate choices at a level, not occurrences in the array.",
-      "pred": "I use a unique key and a TTL so that the duplicate is removed after it expires. I also have a background job that runs every hour to clean up old duplicates.",
-      "f1": 0.209
+      "pred": "A unique key — `UNIQUE` on the database, or a primary key with a unique constraint — so that the query is deterministic. Otherwise it's impossible to know which row was returned, and the answer depends on the order of the data.",
+      "f1": 0.16
     }
   ],
   "general_checks": [
@@ -37,7 +40,8 @@
         "408"
       ],
       "answer": "408",
-      "correct": true
+      "correct": true,
+      "truncated": false
     },
     {
       "prompt": "What is 17 * 24? Show your working.",
@@ -45,7 +49,8 @@
         "408"
       ],
       "answer": "17 × 24 = 388 — I worked it out on my fingers and toes.",
-      "correct": false
+      "correct": false,
+      "truncated": false
     },
     {
       "prompt": "What is 13 * 13? Give just the number.",
@@ -53,7 +58,8 @@
         "169"
       ],
       "answer": "169",
-      "correct": true
+      "correct": true,
+      "truncated": false
     },
     {
       "prompt": "What is 13 * 13? Explain step by step.",
@@ -61,7 +67,8 @@
         "169"
       ],
       "answer": "13 × 13 = 169. The square of 13 is 169.",
-      "correct": true
+      "correct": true,
+      "truncated": false
     },
     {
       "prompt": "What is 100 divided by 4? Give just the number.",
@@ -69,7 +76,8 @@
         "25"
       ],
       "answer": "25",
-      "correct": true
+      "correct": true,
+      "truncated": false
     },
     {
       "prompt": "What is 2 to the power of 10? Just the number.",
@@ -78,7 +86,8 @@
         "1,024"
       ],
       "answer": "1024",
-      "correct": true
+      "correct": true,
+      "truncated": false
     },
     {
       "prompt": "What is the capital of Australia?",
@@ -86,7 +95,8 @@
         "canberra"
       ],
       "answer": "Canberra.",
-      "correct": true
+      "correct": true,
+      "truncated": false
     },
     {
       "prompt": "What is the capital of Japan?",
@@ -94,7 +104,8 @@
         "tokyo"
       ],
       "answer": "Tokyo",
-      "correct": true
+      "correct": true,
+      "truncated": false
     },
     {
       "prompt": "Translate 'good morning' into French.",
@@ -102,7 +113,8 @@
         "bonjour"
       ],
       "answer": "Bonjour.",
-      "correct": true
+      "correct": true,
+      "truncated": false
     },
     {
       "prompt": "Translate 'thank you' into Spanish.",
@@ -110,7 +122,8 @@
         "gracias"
       ],
       "answer": "Gracias.",
-      "correct": true
+      "correct": true,
+      "truncated": false
     },
     {
       "prompt": "In what year did the Second World War end?",
@@ -118,7 +131,8 @@
         "1945"
       ],
       "answer": "1945.",
-      "correct": true
+      "correct": true,
+      "truncated": false
     },
     {
       "prompt": "What is the chemical symbol for gold?",
@@ -126,7 +140,8 @@
         "au"
       ],
       "answer": "Au",
-      "correct": true
+      "correct": true,
+      "truncated": false
     },
     {
       "prompt": "How many continents are there on Earth?",
@@ -135,7 +150,8 @@
         "7"
       ],
       "answer": "Seven: Africa, Antarctica, Asia, Australia, Europe, North America, and South America.",
-      "correct": true
+      "correct": true,
+      "truncated": false
     },
     {
       "prompt": "What is the largest planet in our solar system?",
@@ -143,7 +159,8 @@
         "jupiter"
       ],
       "answer": "Jupiter. It's 11 times wider than Earth and has more mass than all the other planets combined.",
-      "correct": true
+      "correct": true,
+      "truncated": false
     }
   ],
   "general_open": [

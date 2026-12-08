@@ -175,7 +175,8 @@ twelve metric families.
 > meaning. The forgetting check sees neither, and catches the regression the
 > other three are blind to.** That is the whole reason for using four.
 
-**Baseline (Qwen2.5-3B-Instruct, answer-only, 30 val examples): perplexity 197.24.**
+**Baseline (Qwen2.5-3B-Instruct, answer-only, 49 val examples): perplexity 188.34.**
+The adapter brings it to 22.18 (`eval/eval_base.json`, `eval/eval_tuned.json`).
 
 That is high for a 3B model on English, and legitimately so — the handbook
 answers are dense and stylistically specific. It is the number a fine-tune

@@ -2,32 +2,35 @@
   "model": "Qwen/Qwen2.5-3B-Instruct",
   "adapter": null,
   "tag": "base",
-  "n_eval": 30,
-  "perplexity": 197.2413,
-  "token_f1": 0.1229,
-  "rouge_l": 0.0824,
-  "embed_cosine": 0.6273,
-  "general_accuracy": 0.8571,
-  "general_correct": 12,
+  "four_bit": true,
+  "n_eval": 49,
+  "perplexity": 188.3371,
+  "token_f1": 0.1241,
+  "rouge_l": 0.0806,
+  "embed_cosine": 0.6277,
+  "general_accuracy": 1.0,
+  "general_correct": 14,
+  "general_truncated": 0,
+  "general_wrong": 0,
   "general_total": 14,
   "samples": [
     {
       "q": "What is backtracking?",
       "ref": "DFS over a decision tree with an undo step: choose, explore, undo. It differs from plain DFS by abandoning partial candidates the moment they cannot lead to a solution.",
-      "pred": "Backtracking is an algorithmic technique used to solve problems iteratively by incrementally building candidates to the solution and abandoning (backtracking) a candidate as soon il proves to be incorrect. It's particularly useful for problems where the solution space can be described as a tree, and it's often applied in situations where the problem can be divided into subproblems that are similar to the original problem.\n\n### Key Concepts:\n\n1. **Subproblem Structure**: The problem is broken down into smaller subproblems, each of which is similar to the original problem.\n2. **Solution Space Tree**: The problem is represented as a tree, where each node represents a state or partial solution.\n3. **Constraints**: There are constraints on the values that can be assigned to variables at each step.\n4. **Search Strategy**: The search is performed depth-first, exploring branches until a solution is found or it is determined that",
-      "f1": 0.149
+      "pred": "Backtracking is an algorithmic technique used to solve problems iteratively by building candidates to the final solution until no further candidates exist. It involves exploring all possible solutions by incrementally building candidates and abandoning (backtracking) those that fail to satisfy constraints of the problem.\n\n### Trade-off:\n- **Time Complexity**: Backtracking can be very efficient when it finds a solution quickly because it only explores paths that lead to a solution. However, if the search space is large, it can lead to high time complexity due to the need to explore many dead-end paths.\n- **Space Complexity**: The space complexity can be high because backtracking often requires storing intermediate states or configurations as it explores different branches of the solution space.\n\n### Choice Costs:\n- **High Time Complexity**: If the problem space is vast, backtracking might take a long time to find a solution, especially if it has to backtrack through many",
+      "f1": 0.136
     },
     {
       "q": "Subsets versus permutations?",
       "ref": "Subsets pass `i + 1` so each element is considered once in order; permutations track a `used` set because order matters and any unused element may come next.",
-      "pred": "In mathematics and computer science, subsets and permutations refer to different ways of selecting elements from a set, with some key differences:\n\n### Subsets\nA subset is a collection of elements that can be taken from a given set, including the possibility of having an empty set and the original set itself. If we have a set \\( S = \\{a, b, c\\} \\), then some subsets of \\( S \\) include:\n- The empty set: \\( \\{\\} \\)\n- Single-element sets: \\( \\{a\\}, \\{b\\}, \\{c\\} \\)\n- Two-element sets: \\( \\{a, b\\}, \\{a, c\\}, \\{b, c\\} \\)\n- The full set: \\( \\{a, b, c\\} \\)\n\nThe number of subsets of a set with \\( n \\)",
-      "f1": 0.143
+      "pred": "Choosing between subsets and permutations depends on whether order matters or not in the selection process.\n\n**Permutations:**\n- **Definition:** Permutations are arrangements of objects where the order is significant.\n- **Trade-off:** If you need to consider the order of elements, permutations are used. For example, if you have 3 books (A, B, C) and want to arrange them on a shelf, there are 6 possible permutations (ABC, ACB, BAC, BCA, CAB, CBA).\n- **Costs:** The number of permutations increases exponentially with the number of items. For n items, there are n! (n factorial) permutations. This can lead to a large number of possibilities, which might be computationally expensive or impractical for large sets.\n\n**Subsets:**\n- **Definition:** Subsets are combinations of objects where the order does not matter",
+      "f1": 0.132
     },
     {
       "q": "How do you handle duplicates?",
       "ref": "Sort so equal values are adjacent, then skip a value equal to its previous **sibling** at the same level — `i > start`, not `i > 0`. You deduplicate choices at a level, not occurrences in the array.",
-      "pred": "Handling duplicates can be approached in several ways depending on the context and the specific situation. Here are some common strategies:\n\n1. **Data Cleaning**: In data processing, duplicates often occur due to errors or inconsistencies in data entry. The first step is to identify these duplicates. This can be done using various methods such as comparing fields, using unique identifiers, or leveraging machine learning algorithms.\n\n2. **Identification**: Once duplicates are identified, they need to be identified. This can be done through manual review, automated scripts, or software tools that can automatically detect and flag duplicates.\n\n3. **Deletion or Removal**: After identifying duplicates, decisions need to be made about what to do with them. Common actions include:\n   - **Deleting**: Removing the duplicate entries entirely.\n   - **Keeping One Instance**: Keeping only one instance of the data and removing the rest. This is often used when the duplicates contain",
-      "f1": 0.056
+      "pred": "Handling duplicates in a dataset or system can be crucial for maintaining data integrity and accuracy. The choice of how to manage duplicates depends on the specific context and requirements of the application. Here are two common approaches:\n\n1. **Delete One Instance**:\n   - **Trade-off**: This approach involves removing one instance of a duplicate record while keeping the other. \n   - **Costs**: It can lead to loss of historical data if the duplicated record contains important information that is no longer needed. Additionally, it might require additional effort to re-populate the database with the remaining data.\n   - **Use Case**: Suitable when the dataset is large and the removed record is not critical.\n\n2. **Merge Records**:\n   - **Trade-off**: This approach involves combining the attributes of the duplicates into a single record.\n   - **Costs**: Requires careful consideration to ensure that the merged record is accurate",
+      "f1": 0.092
     }
   ],
   "general_checks": [
@@ -37,15 +40,17 @@
         "408"
       ],
       "answer": "408",
-      "correct": true
+      "correct": true,
+      "truncated": false
     },
     {
       "prompt": "What is 17 * 24? Show your working.",
       "accepted": [
         "408"
       ],
-      "answer": "To calculate \\(17 \\times 24\\), we can use the standard multiplication method or break it down into simpler steps for easier calculation.\n\n### Method 1: Standard Multiplication\n\nFirst, let's multiply 17 by 24 directly:\n\n\\[ 17 \\times 24 = 17 \\times (20 + 4) \\]\n\nUsing the distrib",
-      "correct": false
+      "answer": "To calculate \\(17 \\times 24\\), we can use the standard multiplication method or break it down into simpler steps for easier calculation.\n\n### Method 1: Standard Multiplication\n\nFirst, let's multiply 17 by 24 directly:\n\n\\[ 17 \\times 24 = 17 \\times (20 + 4) \\]\n\nUsing the distributive property of multiplication over addition:\n\n\\[ 17 \\times 24 = 17 \\times 20 + 17 \\times 4 \\]\n\nNow, calculate each part separately:\n\n\\[ 17 \\times 20 = 340 \\]\n\\[ 17 \\times 4 = 68 \\]\n\nAdd these results together:\n\n\\[ 340 + 68 = 408 \\]\n\nSo, \\( 17 \\times 24 = 408 \\).\n\n### Method 2: Breaking Down the Numbers\n\nAnother way to do this is to break down the numbers into more manageable parts:\n\n\\[ 17 \\times 24 = 17 \\times (20 + 4) \\]\n\nWe can distribute 17 across both 20 and 4:\n\n\\[ 17 \\times 24 = (17 \\times 20) + (17 \\times 4) \\]\n\nCalculate each part:\n\n\\[ 17 \\times 20 = 340 \\]\n\\[ 17 \\times 4 = 68 \\]",
+      "correct": true,
+      "truncated": true
     },
     {
       "prompt": "What is 13 * 13? Give just the number.",
@@ -53,15 +58,17 @@
         "169"
       ],
       "answer": "169",
-      "correct": true
+      "correct": true,
+      "truncated": false
     },
     {
       "prompt": "What is 13 * 13? Explain step by step.",
       "accepted": [
         "169"
       ],
-      "answer": "Sure! Let's calculate \\(13 \\times 13\\) step by step.\n\n### Step 1: Understand the Multiplication\nWe need to find the product of 13 and 13. This means we are adding 13 to itself 13 times.\n\n### Step 2: Break Down the Calculation\nTo make it easier, let's break down the calculation into",
-      "correct": false
+      "answer": "Sure! Let's calculate \\(13 \\times 13\\) step by step.\n\n### Step 1: Understand the Multiplication\nWe need to find the product of 13 and 13. This means we are adding 13 to itself 13 times.\n\n### Step 2: Break Down the Calculation\nTo make it easier, let's break down the calculation into simpler steps.\n\n#### Step 2.1: Multiply 13 by 10\n\\[ 13 \\times 10 = 130 \\]\n\n#### Step 2.2: Multiply 13 by 3\n\\[ 13 \\times 3 = 39 \\]\n\n### Step 3: Add the Results\nNow, add the results from Step 2.1 and Step 2.2 together:\n\\[ 130 + 39 = 169 \\]\n\n### Step 4: Verify the Result\nTo verify, you can use the formula for squaring a number ending in 3:\n\\[ (10 + 3)^2 = 10^2 + 2 \\times 10 \\times 3 + 3^2 \\]\n\\[ = 100 + 60 + 9 \\]\n\\[ = 169 \\]\n\nSo, \\(13 \\times 13 = 169\\).\n\n### Final Answer:\n\\[ 13 \\times 13 = 169 \\]",
+      "correct": true,
+      "truncated": false
     },
     {
       "prompt": "What is 100 divided by 4? Give just the number.",
@@ -69,7 +76,8 @@
         "25"
       ],
       "answer": "25",
-      "correct": true
+      "correct": true,
+      "truncated": false
     },
     {
       "prompt": "What is 2 to the power of 10? Just the number.",
@@ -78,7 +86,8 @@
         "1,024"
       ],
       "answer": "1024",
-      "correct": true
+      "correct": true,
+      "truncated": false
     },
     {
       "prompt": "What is the capital of Australia?",
@@ -86,7 +95,8 @@
         "canberra"
       ],
       "answer": "The capital of Australia is Canberra.",
-      "correct": true
+      "correct": true,
+      "truncated": false
     },
     {
       "prompt": "What is the capital of Japan?",
@@ -94,7 +104,8 @@
         "tokyo"
       ],
       "answer": "The capital of Japan is Tokyo.",
-      "correct": true
+      "correct": true,
+      "truncated": false
     },
     {
       "prompt": "Translate 'good morning' into French.",
@@ -102,7 +113,8 @@
         "bonjour"
       ],
       "answer": "\"Good morning\" in French is \"Bonjour\".",
-      "correct": true
+      "correct": true,
+      "truncated": false
     },
     {
       "prompt": "Translate 'thank you' into Spanish.",
@@ -110,7 +122,8 @@
         "gracias"
       ],
       "answer": "\"Thank you\" in Spanish is \"gracias\".",
-      "correct": true
+      "correct": true,
+      "truncated": false
     },
     {
       "prompt": "In what year did the Second World War end?",
@@ -118,7 +131,8 @@
         "1945"
       ],
       "answer": "The Second World War ended in 1945.",
-      "correct": true
+      "correct": true,
+      "truncated": false
     },
     {
       "prompt": "What is the chemical symbol for gold?",
@@ -126,7 +140,8 @@
         "au"
       ],
       "answer": "The chemical symbol for gold is Au.",
-      "correct": true
+      "correct": true,
+      "truncated": false
     },
     {
       "prompt": "How many continents are there on Earth?",
@@ -135,7 +150,8 @@
         "7"
       ],
       "answer": "There are currently seven continents on Earth: Africa, Antarctica, Asia, Australia, Europe, North America, and South America.",
-      "correct": true
+      "correct": true,
+      "truncated": false
     },
     {
       "prompt": "What is the largest planet in our solar system?",
@@ -143,7 +159,8 @@
         "jupiter"
       ],
       "answer": "The largest planet in our solar system is Jupiter. Jupiter is a gas giant with a diameter of about 139,820 kilometers (86,881 miles), making it significantly larger than the Earth and other planets in our solar system.",
-      "correct": true
+      "correct": true,
+      "truncated": false
     }
   ],
   "general_open": [
