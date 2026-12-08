@@ -45,7 +45,8 @@ from scoring import grade, rouge_l, token_f1
 # ROUGE-L while answering "17 * 24 = 388". Perplexity, F1 and ROUGE all
 # said the model improved. Only a check with a right answer disagreed.
 #
-# Each entry is (prompt, [accepted substrings]) matched case-insensitively.
+# Each entry is (prompt, [accepted answers]), matched as whole tokens,
+# case-insensitively (scoring.grade).
 GENERAL_CHECKS = [
     # PAIRED PHRASINGS. Same question, different format instruction.
     #

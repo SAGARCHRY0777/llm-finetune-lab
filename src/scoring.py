@@ -52,6 +52,12 @@ def grade(answer: str, accepted) -> bool:
 
     Deliberately lenient on formatting and strict on content -- the point
     is to catch a WRONG value, not to police phrasing.
+
+    Whole tokens only. A plain substring test passed "au" inside "because",
+    "25" inside "250" and "7" inside "17", so a wrong answer could score
+    as right. A number must not sit inside a longer one either: "25" does
+    not match "0.25" or "1,025".
     """
-    a = answer.lower()
-    return any(x.lower() in a for x in accepted)
+    return any(re.search(r"(?<!\w)(?<!\d[.,])" + re.escape(x) + r"(?!\w)(?![.,]\d)",
+                         answer, re.IGNORECASE)
+               for x in accepted)

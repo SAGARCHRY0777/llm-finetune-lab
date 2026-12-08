@@ -3,7 +3,7 @@ import random
 
 import pytest
 
-from scoring import lcs_len, rouge_l, token_f1, tokenize_words
+from scoring import grade, lcs_len, rouge_l, token_f1, tokenize_words
 
 
 def test_tokenize_lowercases_and_drops_punctuation():
@@ -59,3 +59,30 @@ def test_lcs_matches_textbook_on_random_sequences():
         a = [rng.choice("abc") for _ in range(rng.randint(0, 8))]
         b = [rng.choice("abc") for _ in range(rng.randint(0, 8))]
         assert lcs_len(a, b) == lcs_brute(a, b), (a, b)
+
+
+@pytest.mark.parametrize("answer, accepted", [
+    ("The chemical symbol for gold is Au.", ["au"]),
+    ("**408**", ["408"]),
+    ("17 x 24 = 408.", ["408"]),
+    ("The answer is 25.", ["25"]),
+    ("$1,024$", ["1024", "1,024"]),
+    ("There are 7 continents.", ["seven", "7"]),
+    ("Bonjour !", ["bonjour"]),
+])
+def test_grade_passes_the_answer(answer, accepted):
+    assert grade(answer, accepted)
+
+
+@pytest.mark.parametrize("answer, accepted", [
+    ("Gold is Ag because it shines.", ["au"]),       # au inside because
+    ("Gold sits in Australia.", ["au"]),
+    ("100 / 4 = 250", ["25"]),
+    ("It is 0.25", ["25"]),
+    ("1,025", ["25"]),
+    ("17 x 24 = 388", ["408", "7"]),                 # 7 inside 17
+    ("1,024,000", ["1,024"]),
+    ("Seventy", ["seven"]),
+])
+def test_grade_rejects_a_substring_hit(answer, accepted):
+    assert not grade(answer, accepted)
