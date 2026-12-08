@@ -209,7 +209,9 @@ def generate(model, tok, prompt, max_new=180, with_trunc=False):
     17 x 24) and scored higher because its learned terseness fits the
     budget. The metric rewarded brevity and called it accuracy.
     """
-    msgs = [{"role": "user", "content": prompt}]
+    # A message list is sent as given. A bare string becomes a lone user
+    # turn, and Qwen's template then inserts its OWN default system prompt.
+    msgs = prompt if isinstance(prompt, list) else [{"role": "user", "content": prompt}]
     text = tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
     ids = tok(text, return_tensors="pt").to("cuda")
     out = model.generate(**ids, max_new_tokens=max_new, do_sample=False,
@@ -261,7 +263,10 @@ def main():
     for i, r in enumerate(rows, 1):
         q = next(m["content"] for m in r["messages"] if m["role"] == "user")
         ref = next(m["content"] for m in r["messages"] if m["role"] == "assistant")
-        pred = generate(model, tok, q)
+        # System + user, exactly the prompt the model was trained on and
+        # perplexity is scored on. The question alone would be answered
+        # under Qwen's default system prompt instead -- off-distribution.
+        pred = generate(model, tok, r["messages"][:-1])
         f1s.append(token_f1(pred, ref))
         rls.append(rouge_l(pred, ref))
         c = embed_cosine(pred, ref)          # None if ollama is not running

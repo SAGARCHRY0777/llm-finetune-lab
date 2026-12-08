@@ -70,3 +70,11 @@ def test_committed_split_does_not_leak():
     questions = [{r["messages"][1]["content"].lower() for r in rows}
                  for rows in (train, val)]
     assert not questions[0] & questions[1]
+
+
+def test_val_prompt_carries_the_training_system_message():
+    """evaluate.py generates from messages[:-1]: it must hold SYSTEM."""
+    _, val = load(DATA)
+    for r in val:
+        assert [m["role"] for m in r["messages"]] == ["system", "user", "assistant"]
+        assert r["messages"][0]["content"] == build_dataset.SYSTEM
