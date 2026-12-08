@@ -1,0 +1,15 @@
+# CPU-only checks of the pure helpers: metrics, grader, dataset split.
+# torch is deliberately NOT installed -- these tests must never need a GPU
+# or a model, so they run on any machine in seconds.
+name: tests
+on: [push, pull_request]
+jobs:
+  cpu-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pytest
+      - run: python -m pytest -p no:cacheprovider

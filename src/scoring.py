@@ -1,0 +1,54 @@
+"""Pure scoring helpers for evaluate.py.
+
+Kept apart from the model code on purpose: nothing here imports torch or
+transformers, so tests/ can check every metric on a CPU-only machine in
+seconds -- and a metric that has never been checked against a worked
+example is how this project kept producing good news that was not true.
+"""
+import re
+from collections import Counter
+
+
+def tokenize_words(s: str):
+    return re.findall(r"[a-z0-9']+", s.lower())
+
+
+def token_f1(pred: str, ref: str) -> float:
+    p, r = Counter(tokenize_words(pred)), Counter(tokenize_words(ref))
+    if not p or not r:
+        return 0.0
+    overlap = sum((p & r).values())
+    if overlap == 0:
+        return 0.0
+    prec, rec = overlap / sum(p.values()), overlap / sum(r.values())
+    return 2 * prec * rec / (prec + rec)
+
+
+def lcs_len(a, b):
+    dp = [0] * (len(b) + 1)
+    for x in a:
+        prev = 0
+        for j, y in enumerate(b, 1):
+            prev, dp[j] = dp[j], dp[j - 1] + 1 if x == y else max(dp[j], dp[j - 1])
+    return dp[len(b)]
+
+
+def rouge_l(pred: str, ref: str) -> float:
+    p, r = tokenize_words(pred), tokenize_words(ref)
+    if not p or not r:
+        return 0.0
+    l = lcs_len(p, r)
+    if l == 0:
+        return 0.0
+    prec, rec = l / len(p), l / len(r)
+    return 2 * prec * rec / (prec + rec)
+
+
+def grade(answer: str, accepted) -> bool:
+    """Auto-grade: does the answer contain any accepted form?
+
+    Deliberately lenient on formatting and strict on content -- the point
+    is to catch a WRONG value, not to police phrasing.
+    """
+    a = answer.lower()
+    return any(x.lower() in a for x in accepted)
