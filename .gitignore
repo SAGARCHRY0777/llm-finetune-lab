@@ -1,4 +1,4 @@
-# Model weights -- large and regenerable. The adapters are ~250-320 MB each.
+# Model weights -- large and regenerable. The adapters are ~60-120 MB each.
 outputs/*
 checkpoints/
 *.gguf

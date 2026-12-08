@@ -87,8 +87,8 @@ Fixes lexical overlap's blindness by comparing *meaning* through embeddings.
 | **MoverScore** | Earth-mover's distance between embedding distributions |
 | **BLEURT** | A model *trained* to predict human judgements |
 
-**You have `nomic-embed-text` locally**, so embedding cosine is essentially free
-to add.
+**You have `nomic-embed-text` locally**, so embedding cosine costs nothing extra;
+`evaluate.py` computes it through Ollama and skips it if Ollama is down.
 
 > **How these lie:** they reward *topical* similarity, not correctness. "Use
 > optimistic locking" and "use pessimistic locking" are semantically adjacent
@@ -247,21 +247,21 @@ Does stated confidence match actual accuracy?
 | Perplexity | §1 intrinsic |
 | Token F1 | §2 lexical |
 | ROUGE-L | §2 lexical |
+| Embedding cosine (`nomic-embed-text`) | §3 semantic |
 | Forgetting check | §8 robustness |
 
 **Deliberately chosen so their blind spots do not overlap:** perplexity is
 teacher-forced and cannot see generation quality; lexical metrics can see
-generation but not meaning; the forgetting check sees neither but catches the
-regression the other two are blind to.
+generation but not meaning; embedding cosine sees meaning but not correctness;
+the forgetting check sees none of those but catches the regression they are
+blind to.
 
 **The obvious next additions, in order of value:**
 
-1. **Embedding cosine** — you have `nomic-embed-text` locally; closes the
-   paraphrase blindness in §2
-2. **Pairwise LLM-as-judge** using your local `qwen2.5:7b` — randomised order,
+1. **Pairwise LLM-as-judge** using your local `qwen2.5:7b` — randomised order,
    written rubric
-3. **Prompt sensitivity** — same question five ways, report variance
-4. **Calibration** — before/after ECE on the held-out set
+2. **Prompt sensitivity** — same question five ways, report variance
+3. **Calibration** — before/after ECE on the held-out set
 
 ---
 

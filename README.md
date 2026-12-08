@@ -10,8 +10,8 @@ Built and verified on an **RTX 5060 Laptop (Blackwell, sm_120, 8 GB)**.
 ## Quick start
 
 ```powershell
-cd D:\GITHUB\llm-finetune-lab
-$py = "C:\Users\sagar\Miniconda3\envs\llmlab\python.exe"
+cd llm-finetune-lab                                             # repo root
+$py = "$HOME\miniconda3\envs\llmlab\python.exe"                 # the llmlab env
 
 & $py src\check_env.py                                          # 0. gates
 & $py src\build_dataset.py                                      # 1. data
@@ -25,7 +25,8 @@ $py = "C:\Users\sagar\Miniconda3\envs\llmlab\python.exe"
 > **Use the env's python directly rather than `conda activate`.** On this
 > machine `conda init` fails because the PowerShell profile sits on OneDrive
 > under a path needing elevation. The absolute path avoids that and also avoids
-> any other active virtualenv shadowing the interpreter.
+> any other active virtualenv shadowing the interpreter. Point `$py` at
+> wherever your Miniconda keeps the `llmlab` env.
 
 **Do steps 0–3 before step 4.** A post-training number with no baseline to
 compare against is not a result.
@@ -245,13 +246,16 @@ own CUDA kernels, so a working torch tells you nothing about whether QLoRA will.
 
 Your examples are short — median **92 tokens** — which makes runs cheap.
 
-| Model | Optimiser steps | Compute | Wall clock |
-|---|---|---|---|
-| 3B | 136 | ~6 min | **~10 min** |
-| 7B | 136 | ~15 min | ~25 min |
+| Model | Epochs | Optimiser steps | Wall clock | Source |
+|---|---|---|---|---|
+| 3B | 1 (config) | 46 | **3.4–10.3 min** | measured, runs 2 and 3 |
+| 3B | 3 | 138 | 17.7 min | measured, run 1 |
+| 7B | 3 | 136 | ~25 min | **estimate, never run** — the same estimate said ~10 min for the 3-epoch 3B run |
 
-**A 3B run costs about ten minutes**, which is why the config starts there. You
-can afford to iterate.
+The 3B rows come from `train_metrics.json` and
+[notes/experiment-log.md](notes/experiment-log.md); the 3× spread between two
+identical runs is laptop thermals. **A 3B run costs 3–10 minutes**, which is why
+the config starts there. You can afford to iterate.
 
 ---
 
