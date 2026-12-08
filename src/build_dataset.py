@@ -103,7 +103,9 @@ def to_chat(r):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--root", default="D:/GITHUB")
+    ap.add_argument("--root", default="..",
+                    help="folder holding the handbook repos; the default "
+                         "assumes they sit beside this one")
     ap.add_argument("--out", default="data")
     ap.add_argument("--val-frac", type=float, default=0.15)
     ap.add_argument("--seed", type=int, default=17)
