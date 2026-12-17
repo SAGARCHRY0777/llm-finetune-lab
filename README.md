@@ -5,6 +5,10 @@ makes the result mean something.
 
 Built and verified on an **RTX 5060 Laptop (Blackwell, sm_120, 8 GB)**.
 
+![Base against tuned model: perplexity 188.3 to 22.2, ROUGE-L 0.081 to 0.131, embedding cosine unchanged at 0.628, general questions 14 to 13 of 14](eval/results.png)
+
+Drawn by `python src/plot_results.py` from `eval/eval_base.json` and `eval/eval_tuned.json`.
+
 ---
 
 ## Quick start

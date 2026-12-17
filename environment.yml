@@ -19,4 +19,5 @@ dependencies:
       - trl>=0.9
       - bitsandbytes>=0.43
       - sentencepiece
+      - matplotlib  # src/plot_results.py only
       - protobuf
