@@ -3,6 +3,20 @@
 QLoRA fine-tuning on a single 8 GB consumer GPU, with the evaluation that
 makes the result mean something.
 
+## At a glance
+
+- **Goal:** tell whether a fine-tune actually helped. It is for someone fine-tuning a model on a
+  consumer GPU who needs more than a falling loss curve.
+- **Result:** Qwen2.5-3B-Instruct, QLoRA, one epoch on 364 question-answer pairs. Perplexity
+  188.3 → 22.2, ROUGE-L 0.081 → 0.131, token F1 0.124 → 0.188, embedding cosine flat at 0.628,
+  general checks 14 → 13 of 14. Measured on 49 pairs from 8 pages the model never trained on,
+  but those 49 pairs also picked the number of epochs (see *Evaluation*).
+- **Conclusion:** the model learned the handbooks' answer style, not more meaning: the wording
+  scores rose and the meaning score did not move. One general skill regressed: asked to show
+  its working, it now says 17 × 24 = 388.
+- **Status:** finished. Next: a separate test split (needs a GPU retrain). The GGUF export is not
+  built.
+
 Built and verified on an **RTX 5060 Laptop (Blackwell, sm_120, 8 GB)**.
 
 ![Base against tuned model: perplexity 188.3 to 22.2, ROUGE-L 0.081 to 0.131, embedding cosine unchanged at 0.628, general questions 14 to 13 of 14](eval/results.png)
@@ -10,6 +24,17 @@ Built and verified on an **RTX 5060 Laptop (Blackwell, sm_120, 8 GB)**.
 Drawn by `python src/plot_results.py` from `eval/eval_base.json` and `eval/eval_tuned.json`.
 
 ---
+
+## Prerequisites
+
+- An NVIDIA GPU and the `llmlab` conda env from `environment.yml` (see *Hardware notes* for the
+  CUDA build).
+- [Ollama](https://ollama.com) with `nomic-embed-text` (`ollama pull nomic-embed-text`), for the
+  embedding cosine metric only. If Ollama is not running when `evaluate.py` starts, it skips
+  cosine for the whole run and says so.
+- Step 1 (`build_dataset.py`) reads four handbook repos cloned beside this one: `dsa-handbook`,
+  `llm-handbook`, `system-design-handbook` and `git-handbook`. Its output, `data/*.jsonl`, is
+  committed, so you can skip step 1.
 
 ## Quick start
 
@@ -22,8 +47,7 @@ $py = "$HOME\miniconda3\envs\llmlab\python.exe"                 # the llmlab env
 & $py src\train_qlora.py --config configs\qwen3b.yaml --smoke   # 2. smoke
 & $py src\evaluate.py --base Qwen/Qwen2.5-3B-Instruct           # 3. baseline
 & $py src\train_qlora.py --config configs\qwen3b.yaml           # 4. train
-& $py src\evaluate.py --base Qwen/Qwen2.5-3B-Instruct \
-      --adapter outputs\qwen3b-handbook-lora                    # 5. compare
+& $py src\evaluate.py --base Qwen/Qwen2.5-3B-Instruct --adapter outputs\qwen3b-handbook-lora   # 5. compare
 ```
 
 > **Use the env's python directly rather than `conda activate`.** On this
@@ -42,7 +66,7 @@ compare against is not a result.
 ```mermaid
 flowchart TD
     subgraph SRC["Source"]
-        H["4 handbook repos<br/>~120 markdown pages"]
+        H["4 handbook repos<br/>58 pages with question tables"]
     end
 
     subgraph DATA["Data pipeline — build_dataset.py"]
@@ -127,6 +151,9 @@ sequenceDiagram
 | `train_qlora.py` | QLoRA SFT, `--smoke` to validate without training | ✅ 3 full runs |
 | `evaluate.py` | Perplexity, lexical, embedding, 14 graded checks | ✅ run on base + both adapters |
 
+`eval/eval_tuned_3epoch.json` is the 3-epoch adapter scored on 30 pairs, with no graded general
+checks. Do not compare it with the 49-pair files.
+
 `benchmark_quant.py` compiled cleanly and still had four bugs on its first real
 run — which is why nothing here is trusted until it has been executed.
 
@@ -158,7 +185,8 @@ Two questions from the same handbook page share vocabulary, framing, and often
 the underlying answer. A random row split puts near-duplicates on both sides,
 leaks the eval set into training, and flatters every metric afterwards.
 
-**Eight whole pages are held out.** The val set is genuinely unseen material.
+**Eight whole pages are held out.** The model never trains on them. They did pick the
+number of epochs, though, so they are a validation set, not a test set (see *Evaluation*).
 
 ---
 
@@ -185,6 +213,11 @@ The adapter brings it to 22.18 (`eval/eval_base.json`, `eval/eval_tuned.json`).
 That is high for a 3B model on English, and legitimately so — the handbook
 answers are dense and stylistically specific. It is the number a fine-tune
 should move.
+
+**These 49 pairs are not a clean test set.** `train_qlora.py` passes the same `data/val.jsonl`
+as `eval_dataset` with `load_best_model_at_end`, and its eval loss is what set `epochs: 1` in
+`configs/qwen3b.yaml`. There is no separate test split, so every number here may be a little
+optimistic. The fix is a third split and a retrain, which needs the GPU. It is the next step.
 
 ### The test to apply to any metric
 
@@ -268,6 +301,7 @@ the config starts there. You can afford to iterate.
 
 | Missing | Notes |
 |---|---|
+| Separate test split | `val.jsonl` also picked the epoch; needs a third split and a GPU retrain |
 | `merge_and_export.py` | Adapter → merged → GGUF for Ollama |
 | Serving layer | LangChain / LangGraph / LangSmith |
 | RAG comparison | The most valuable experiment; needs no training to start |

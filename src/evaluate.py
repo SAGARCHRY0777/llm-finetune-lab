@@ -34,7 +34,7 @@ from pathlib import Path
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
-from scoring import grade, n_predicted, pick_rows, rouge_l, token_f1
+from scoring import embed_cosine, grade, n_predicted, pick_rows, rouge_l, token_f1
 
 # --- Verifiable general knowledge: AUTO-GRADED ---------------------------
 #
@@ -82,58 +82,6 @@ GENERAL_OPEN = [
     "Summarise photosynthesis in two sentences.",
     "Explain gravity to a six-year-old.",
 ]
-
-
-# --- semantic similarity via the local embedding model -------------------
-#
-# Lexical overlap cannot recognise a correct answer phrased differently:
-# "Postgres never updates in place" and "an UPDATE writes a new tuple and
-# marks the old one dead" mean the same and share almost no tokens.
-# Embedding cosine closes that blind spot.
-#
-# Uses nomic-embed-text through Ollama -- no extra GPU memory, since it
-# runs in a separate process. Degrades gracefully if Ollama is not up.
-
-_EMBED_OK = None          # None = untested, True/False after first attempt
-
-
-def ollama_embed(text: str, model: str = "nomic-embed-text"):
-    global _EMBED_OK
-    if _EMBED_OK is False:
-        return None
-    try:
-        import urllib.request
-
-        payload = json.dumps({"model": model, "prompt": text}).encode()
-        req = urllib.request.Request(
-            "http://localhost:11434/api/embeddings", data=payload,
-            headers={"Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=20) as r:
-            vec = json.loads(r.read())["embedding"]
-        _EMBED_OK = True
-        return vec
-    except Exception:
-        if _EMBED_OK is None:
-            print("      (ollama embeddings unavailable -- skipping cosine)")
-        _EMBED_OK = False
-        return None
-
-
-def cosine(a, b) -> float:
-    if not a or not b:
-        return 0.0
-    dot = sum(x * y for x, y in zip(a, b))
-    na = math.sqrt(sum(x * x for x in a))
-    nb = math.sqrt(sum(y * y for y in b))
-    return dot / (na * nb) if na and nb else 0.0
-
-
-def embed_cosine(pred: str, ref: str):
-    """Semantic similarity. Returns None if the embedder is unavailable."""
-    pv, rv = ollama_embed(pred), ollama_embed(ref)
-    if pv is None or rv is None:
-        return None
-    return cosine(pv, rv)
 
 
 def load_model(base: str, adapter: str | None, four_bit: bool):
@@ -276,7 +224,7 @@ def main():
         pred = generate(model, tok, r["messages"][:-1])
         f1s.append(token_f1(pred, ref))
         rls.append(rouge_l(pred, ref))
-        c = embed_cosine(pred, ref)          # None if ollama is not running
+        c = embed_cosine(pred, ref)          # None if ollama was unreachable at the start
         if c is not None:
             cos.append(c)
         if len(samples) < 3:
@@ -292,8 +240,8 @@ def main():
     print(f"\n      token F1 (mean) = {sum(f1s)/len(f1s):.4f}")
     print(f"      ROUGE-L  (mean) = {sum(rls)/len(rls):.4f}")
     if mean_cos is not None:
-        print(f"      embed cosine    = {mean_cos:.4f}   (semantic, "
-              f"catches correct answers phrased differently)")
+        print(f"      embed cosine    = {mean_cos:.4f}   (over {len(cos)} of "
+              f"{len(rows)} rows; catches correct answers phrased differently)")
     print()
 
     # 3. general ability -- auto-graded, then open-ended for reading.
@@ -342,6 +290,7 @@ def main():
         "token_f1": round(sum(f1s) / len(f1s), 4),
         "rouge_l": round(sum(rls) / len(rls), 4),
         "embed_cosine": round(mean_cos, 4) if mean_cos is not None else None,
+        "n_cos": len(cos),                   # rows that have a cosine
         "general_accuracy": round(acc, 4),
         "general_correct": n_ok,
         "general_truncated": n_trunc,

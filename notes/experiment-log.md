@@ -1,5 +1,12 @@
 # Experiment log
 
+> **Superseded numbers.** The tables below are the numbers as measured at the time, on 30 of
+> the 49 val pairs and before a ROUGE-L bug was fixed (`lcs_len` in `src/scoring.py` let one
+> token match twice, which inflated ROUGE-L). The evaluation was later re-run on all 49 pairs
+> with the fixed scoring. Current numbers are in the [README](../README.md) and
+> `eval/eval_base.json` / `eval/eval_tuned.json`: perplexity 188.34 → 22.18, ROUGE-L
+> 0.0806 → 0.1305, general checks 14 → 13 of 14.
+
 A record of what was done, in the order it happened, and why each decision
 was taken. Written as it went rather than reconstructed afterwards, so the
 wrong turns are still in it — those are the parts worth reading.

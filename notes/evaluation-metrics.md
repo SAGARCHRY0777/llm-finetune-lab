@@ -88,7 +88,8 @@ Fixes lexical overlap's blindness by comparing *meaning* through embeddings.
 | **BLEURT** | A model *trained* to predict human judgements |
 
 **You have `nomic-embed-text` locally**, so embedding cosine costs nothing extra;
-`evaluate.py` computes it through Ollama and skips it if Ollama is down.
+`evaluate.py` computes it through Ollama. If Ollama is down at the start it skips cosine
+for the whole run; if Ollama fails partway it stops, so the mean never covers only some rows.
 
 > **How these lie:** they reward *topical* similarity, not correctness. "Use
 > optimistic locking" and "use pessimistic locking" are semantically adjacent

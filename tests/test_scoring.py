@@ -1,8 +1,12 @@
 """Worked examples for the metrics in src/scoring.py. CPU only, no torch."""
+import io
 import random
+import urllib.error
+import urllib.request
 
 import pytest
 
+import scoring
 from scoring import (
     grade,
     lcs_len,
@@ -125,3 +129,36 @@ def test_pick_rows_samples_across_the_file_reproducibly():
     assert s == pick_rows(rows, 30) == sorted(s)    # same sample, file order
     assert len(set(s)) == 30
     assert max(s) >= 30                              # not just the head
+
+
+# --- Ollama cosine: the HTTP call is stubbed, no network ------------------
+
+def test_ollama_unreachable_at_start_skips_cosine_for_the_whole_run(monkeypatch, capsys):
+    calls = []
+
+    def refuse(req, timeout):
+        calls.append(req)
+        raise urllib.error.URLError(ConnectionRefusedError("refused"))
+
+    monkeypatch.setattr(scoring, "_EMBED_OK", None)
+    monkeypatch.setattr(urllib.request, "urlopen", refuse)
+    assert scoring.embed_cosine("a", "b") is None
+    assert scoring.embed_cosine("c", "d") is None
+    assert len(calls) == 1                 # tried once, not once per row
+    assert "skipped for the whole run" in capsys.readouterr().out
+
+
+def test_ollama_failing_after_it_worked_raises(monkeypatch):
+    # One timeout used to drop cosine for every later row, silently.
+    replies = [b'{"embedding": [1.0, 0.0]}', b'{"embedding": [2.0, 0.0]}']
+
+    def flaky(req, timeout):
+        if replies:
+            return io.BytesIO(replies.pop())
+        raise TimeoutError("timed out")
+
+    monkeypatch.setattr(scoring, "_EMBED_OK", None)
+    monkeypatch.setattr(urllib.request, "urlopen", flaky)
+    assert scoring.embed_cosine("a", "b") == pytest.approx(1.0)
+    with pytest.raises(TimeoutError):
+        scoring.embed_cosine("c", "d")
